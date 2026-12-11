@@ -2,11 +2,18 @@
 
 A from-scratch PyTorch implementation of a **Vanilla (MLP) Generative Adversarial Network (GAN)** trained on 64×64 aligned CelebA face images.
 
-## Overview
+## Project Structure
 
-- **Notebook:** [`vanilla_GAN.ipynb`](vanilla_GAN.ipynb)
-- **Dataset:** CelebA (`img_align_celeba`, 200k+ face images, center-cropped to 178×178 and resized to 64×64 RGB, normalized to `[-1, 1]`)
-- **Hardware Support:** Automatically uses Apple Silicon (`mps`), NVIDIA (`cuda`), or `cpu`.
+```text
+.
+├── src/
+│   ├── dataset.py        # ImageProcessor Dataset, CelebA transforms, DataLoader
+│   └── models.py         # 4-layer MLP Generator & Discriminator
+├── train.py              # CLI training script (saves samples & checkpoints)
+├── vanilla_GAN.ipynb     # Interactive notebook walkthrough
+├── requirements.txt
+└── README.md
+```
 
 ## Architecture
 
@@ -14,7 +21,7 @@ A from-scratch PyTorch implementation of a **Vanilla (MLP) Generative Adversaria
   `100 → 256 → 512 → 1024 → 12,288` (`ReLU` hidden layers, `Tanh` output)
 - **Discriminator:** 4-layer fully connected network classifying flattened `3 × 64 × 64` images as real or fake:
   `12,288 → 1024 → 512 → 256 → 1` (`LeakyReLU(0.2)` hidden layers, `Sigmoid` output)
-- **Training:** `nn.BCELoss()` with `Adam(lr=0.0002, betas=(0.5, 0.999))`, `batch_size=128`, saving fixed-latent sample grids per epoch to `outputs/`.
+- **Training:** `nn.BCELoss()` with `Adam(lr=0.0002, betas=(0.5, 0.999))`, `batch_size=128`, auto-selecting `mps`, `cuda`, or `cpu`.
 
 ## Setup
 
@@ -24,19 +31,19 @@ A from-scratch PyTorch implementation of a **Vanilla (MLP) Generative Adversaria
    ```
 
 2. **Download the CelebA dataset:**
-   Download `img_align_celeba` (e.g., from [Kaggle](https://www.kaggle.com/datasets/jessicali9530/celeba-dataset) or the official CelebA source) and place the extracted `img_align_celeba/` folder in the repository root:
-   ```text
-   .
-   ├── img_align_celeba/
-   │   ├── 000001.jpg
-   │   └── ...
-   ├── vanilla_GAN.ipynb
-   ├── requirements.txt
-   └── README.md
-   ```
+   Download `img_align_celeba` (e.g., from [Kaggle](https://www.kaggle.com/datasets/jessicali9530/celeba-dataset) or the official CelebA source) and place the extracted `img_align_celeba/` folder in the repository root.
 
-3. **Run the notebook:**
-   Open `vanilla_GAN.ipynb` in Jupyter / VS Code and run all cells. Generated sample grids are saved to `outputs/epoch_<n>.png`.
+## Usage
+
+**Run via CLI:**
+```bash
+python train.py --data-dir ./img_align_celeba --epochs 5 --batch-size 128
+```
+
+Generated fixed-latent sample grids are saved to `outputs/epoch_<n>.png` and generator weights to `checkpoints/generator_epoch_<n>.pt`.
+
+**Run interactively:**
+Open `vanilla_GAN.ipynb` in Jupyter / VS Code and run all cells.
 
 ## Key Takeaway & Next Steps
 
