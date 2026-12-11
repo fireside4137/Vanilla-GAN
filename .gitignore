@@ -1,0 +1,18 @@
+# Dataset (do not commit CelebA images)
+img_align_celeba/
+
+# macOS & Jupyter clutter
+.DS_Store
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Model checkpoints & generated outputs
+*.pt
+*.pth
+outputs/
+checkpoints/
